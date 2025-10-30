@@ -1,0 +1,220 @@
+Organizations:
+  - &OrdererOrg
+      Name: OrdererMSP
+      ID: OrdererMSP
+      MSPDir: organizations/ordererOrganizations/orderer.diamond.com/msp
+      Policies:
+        Readers:
+          Type: Signature
+          Rule: "OR('OrdererMSP.member')"
+        Writers:
+          Type: Signature
+          Rule: "OR('OrdererMSP.member')"
+        Admins:
+          Type: Signature
+          Rule: "OR('OrdererMSP.admin')"
+      OrdererEndpoints:
+        - orderer.orderer.diamond.com:7050
+
+  - &MinerOrg
+      Name: MinerOrgMSP
+      ID: MinerOrgMSP
+      MSPDir: organizations/peerOrganizations/miner.diamond.com/msp
+      Policies:
+        Readers:
+          Type: Signature
+          Rule: "OR('MinerOrgMSP.admin', 'MinerOrgMSP.peer', 'MinerOrgMSP.client')"
+        Writers:
+          Type: Signature
+          Rule: "OR('MinerOrgMSP.admin', 'MinerOrgMSP.client')"
+        Admins:
+          Type: Signature
+          Rule: "OR('MinerOrgMSP.admin')"
+        Endorsement:
+          Type: Signature
+          Rule: "OR('MinerOrgMSP.peer')"
+      AnchorPeers:
+        - Host: peer0.miner.diamond.com
+          Port: 7051
+
+  - &RetailerOrg
+      Name: RetailerOrgMSP
+      ID: RetailerOrgMSP
+      MSPDir: organizations/peerOrganizations/retailer.diamond.com/msp
+      Policies:
+        Readers:
+          Type: Signature
+          Rule: "OR('RetailerOrgMSP.admin', 'RetailerOrgMSP.peer', 'RetailerOrgMSP.client')"
+        Writers:
+          Type: Signature
+          Rule: "OR('RetailerOrgMSP.admin', 'RetailerOrgMSP.client')"
+        Admins:
+          Type: Signature
+          Rule: "OR('RetailerOrgMSP.admin')"
+        Endorsement:
+          Type: Signature
+          Rule: "OR('RetailerOrgMSP.peer')"
+      AnchorPeers:
+        - Host: peer0.retailer.diamond.com
+          Port: 9051
+
+  - &CutterOrg
+      Name: CutterOrgMSP
+      ID: CutterOrgMSP
+      MSPDir: organizations/peerOrganizations/cutter.diamond.com/msp
+      Policies:
+        Readers:
+          Type: Signature
+          Rule: "OR('CutterOrgMSP.admin', 'CutterOrgMSP.peer', 'CutterOrgMSP.client')"
+        Writers:
+          Type: Signature
+          Rule: "OR('CutterOrgMSP.admin', 'CutterOrgMSP.client')"
+        Admins:
+          Type: Signature
+          Rule: "OR('CutterOrgMSP.admin')"
+        Endorsement:
+          Type: Signature
+          Rule: "OR('CutterOrgMSP.peer')"
+      AnchorPeers:
+        - Host: peer0.cutter.diamond.com
+          Port: 11051
+
+  - &CertifierOrg
+      Name: CertifierOrgMSP
+      ID: CertifierOrgMSP
+      MSPDir: organizations/peerOrganizations/certifier.diamond.com/msp
+      Policies:
+        Readers:
+          Type: Signature
+          Rule: "OR('CertifierOrgMSP.admin', 'CertifierOrgMSP.peer', 'CertifierOrgMSP.client')"
+        Writers:
+          Type: Signature
+          Rule: "OR('CertifierOrgMSP.admin', 'CertifierOrgMSP.client')"
+        Admins:
+          Type: Signature
+          Rule: "OR('CertifierOrgMSP.admin')"
+        Endorsement:
+          Type: Signature
+          Rule: "OR('CertifierOrgMSP.peer')"
+      AnchorPeers:
+        - Host: peer0.certifier.diamond.com
+          Port: 12051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_0: true
+
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: Signature
+      Rule: "OR('MinerOrgMSP.admin', 'RetailerOrgMSP.admin', 'CutterOrgMSP.admin', 'CertifierOrgMSP.admin')"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft
+  Addresses:
+    - orderer.orderer.diamond.com:7050
+  EtcdRaft:
+    Consenters:
+      - Host: orderer.orderer.diamond.com
+        Port: 7050
+        ClientTLSCert: organizations/ordererOrganizations/orderer.diamond.com/orderers/orderer.orderer.diamond.com/tls/server.crt
+        ServerTLSCert: organizations/ordererOrganizations/orderer.diamond.com/orderers/orderer.orderer.diamond.com/tls/server.crt
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  Capabilities:
+    <<: *OrdererCapabilities
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  DiamondOrdererGenesis:
+    <<: *ChannelDefaults
+    Capabilities:
+      <<: *ChannelCapabilities
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortiums:
+      DiamondConsortium:
+        Organizations:
+          - *MinerOrg
+          - *RetailerOrg
+          - *CutterOrg
+          - *CertifierOrg
+
+  DiamondChannel:
+    <<: *ChannelDefaults
+    Consortium: DiamondConsortium
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Application:
+      <<: *ApplicationDefaults
+      Policies:
+        Readers:
+          Type: ImplicitMeta
+          Rule: "ANY Readers"
+        Writers:
+          Type: ImplicitMeta
+          Rule: "ANY Writers"
+        Admins:
+          Type: Signature
+          Rule: "OR('MinerOrgMSP.admin', 'RetailerOrgMSP.admin', 'CutterOrgMSP.admin', 'CertifierOrgMSP.admin')"
+        LifecycleEndorsement:
+          Type: ImplicitMeta
+          Rule: "MAJORITY Endorsement"
+        Endorsement:
+          Type: ImplicitMeta
+          Rule: "MAJORITY Endorsement"
+      Organizations:
+        - *MinerOrg
+        - *RetailerOrg
+        - *CutterOrg
+        - *CertifierOrg
+      Capabilities:
+        <<: *ApplicationCapabilities

@@ -1,0 +1,220 @@
+# network/docker-compose.yaml
+
+volumes:
+  orderer.orderer.diamond.com:
+  peer0.miner.diamond.com:
+  peer0.retailer.diamond.com:
+  peer0.cutter.diamond.com:
+  peer0.certifier.diamond.com:
+
+networks:
+  diamond:
+    name: diamond-network
+
+services:
+  orderer.orderer.diamond.com:
+    container_name: orderer.orderer.diamond.com
+    image: hyperledger/fabric-orderer:2.5
+    environment:
+      - FABRIC_LOGGING_SPEC=INFO
+      - ORDERER_GENERAL_LISTENADDRESS=0.0.0.0
+      - ORDERER_GENERAL_LISTENPORT=7050
+      - ORDERER_GENERAL_LOCALMSPID=OrdererMSP
+      - ORDERER_GENERAL_LOCALMSPDIR=/var/hyperledger/orderer/msp
+      - ORDERER_GENERAL_TLS_ENABLED=true
+      - ORDERER_GENERAL_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_GENERAL_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_GENERAL_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_GENERAL_GENESISMETHOD=file
+      - ORDERER_GENERAL_GENESISFILE=/var/hyperledger/orderer/orderer.genesis.block
+      - ORDERER_CHANNELPARTICIPATION_ENABLED=true
+      - ORDERER_ADMIN_TLS_ENABLED=true
+      - ORDERER_ADMIN_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_ADMIN_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_ADMIN_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_ADMIN_TLS_CLIENTROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_OPERATIONS_LISTENADDRESS=0.0.0.0:9443
+      - ORDERER_ADMIN_LISTENADDRESS=0.0.0.0:9448
+      - ORDERER_METRICS_PROVIDER=prometheus
+    working_dir: /opt/gopath/src/github.com/hyperledger/fabric
+    command: orderer
+    volumes:
+      - ./system-genesis-block/genesis.block:/var/hyperledger/orderer/orderer.genesis.block
+      - ./organizations/ordererOrganizations/orderer.diamond.com/orderers/orderer.orderer.diamond.com/msp:/var/hyperledger/orderer/msp
+      - ./organizations/ordererOrganizations/orderer.diamond.com/orderers/orderer.orderer.diamond.com/tls:/var/hyperledger/orderer/tls
+      - orderer.orderer.diamond.com:/var/hyperledger/production/orderer
+    ports:
+      - 7050:7050
+      - 9443:9443
+      - 9448:9448
+    networks:
+      - diamond
+
+  peer0.miner.diamond.com:
+    container_name: peer0.miner.diamond.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=diamond-network
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_LOCALMSPID=MinerOrgMSP
+      - CORE_PEER_ID=peer0.miner.diamond.com
+      - CORE_PEER_ADDRESS=peer0.miner.diamond.com:7051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:7051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.miner.diamond.com:7052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:7052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.miner.diamond.com:7051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.miner.diamond.com:7051
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9444
+      - CORE_METRICS_PROVIDER=prometheus
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      
+    volumes:
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - ./organizations/peerOrganizations/miner.diamond.com/peers/peer0.miner.diamond.com/msp:/etc/hyperledger/fabric/msp
+      - ./organizations/peerOrganizations/miner.diamond.com/peers/peer0.miner.diamond.com/tls:/etc/hyperledger/fabric/tls
+      - peer0.miner.diamond.com:/var/hyperledger/production
+    working_dir: /opt/gopath/src/github.com/hyperledger/fabric/peer
+    command: peer node start
+    ports:
+      - 7051:7051
+      - 9444:9444
+    networks:
+      - diamond
+
+  peer0.retailer.diamond.com:
+    container_name: peer0.retailer.diamond.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=diamond-network
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_LOCALMSPID=RetailerOrgMSP
+      - CORE_PEER_ID=peer0.retailer.diamond.com
+      - CORE_PEER_ADDRESS=peer0.retailer.diamond.com:9051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:9051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.retailer.diamond.com:9052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:9052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.retailer.diamond.com:9051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.retailer.diamond.com:9051
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9445
+      - CORE_METRICS_PROVIDER=prometheus
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      
+    volumes:
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - ./organizations/peerOrganizations/retailer.diamond.com/peers/peer0.retailer.diamond.com/msp:/etc/hyperledger/fabric/msp
+      - ./organizations/peerOrganizations/retailer.diamond.com/peers/peer0.retailer.diamond.com/tls:/etc/hyperledger/fabric/tls
+      - peer0.retailer.diamond.com:/var/hyperledger/production
+    working_dir: /opt/gopath/src/github.com/hyperledger/fabric/peer
+    command: peer node start
+    ports:
+      - 9051:9051
+      - 9445:9445
+    networks:
+      - diamond
+
+  peer0.cutter.diamond.com:
+    container_name: peer0.cutter.diamond.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=diamond-network
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_LOCALMSPID=CutterOrgMSP
+      - CORE_PEER_ID=peer0.cutter.diamond.com
+      - CORE_PEER_ADDRESS=peer0.cutter.diamond.com:11051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:11051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.cutter.diamond.com:11052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:11052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.cutter.diamond.com:11051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.cutter.diamond.com:11051
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9446
+      - CORE_METRICS_PROVIDER=prometheus
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+    volumes:
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - ./organizations/peerOrganizations/cutter.diamond.com/peers/peer0.cutter.diamond.com/msp:/etc/hyperledger/fabric/msp
+      - ./organizations/peerOrganizations/cutter.diamond.com/peers/peer0.cutter.diamond.com/tls:/etc/hyperledger/fabric/tls
+      - peer0.cutter.diamond.com:/var/hyperledger/production
+    working_dir: /opt/gopath/src/github.com/hyperledger/fabric/peer
+    command: peer node start
+    ports:
+      - 11051:11051
+      - 9446:9446
+    networks:
+      - diamond
+
+  peer0.certifier.diamond.com:
+    container_name: peer0.certifier.diamond.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=diamond-network
+      - FABRIC_LOGGING_SPEC=INFO
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_LOCALMSPID=CertifierOrgMSP
+      - CORE_PEER_ID=peer0.certifier.diamond.com
+      - CORE_PEER_ADDRESS=peer0.certifier.diamond.com:12051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:12051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.certifier.diamond.com:12052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:12052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.certifier.diamond.com:12051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.certifier.diamond.com:12051
+      - CORE_OPERATIONS_LISTENADDRESS=0.0.0.0:9447
+      - CORE_METRICS_PROVIDER=prometheus
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+    volumes:
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - ./organizations/peerOrganizations/certifier.diamond.com/peers/peer0.certifier.diamond.com/msp:/etc/hyperledger/fabric/msp
+      - ./organizations/peerOrganizations/certifier.diamond.com/peers/peer0.certifier.diamond.com/tls:/etc/hyperledger/fabric/tls
+      - peer0.certifier.diamond.com:/var/hyperledger/production
+    working_dir: /opt/gopath/src/github.com/hyperledger/fabric/peer
+    command: peer node start
+    ports:
+      - 12051:12051
+      - 9447:9447
+    networks:
+      - diamond
+
+  cli:
+    container_name: cli
+    image: hyperledger/fabric-tools:2.5
+    tty: true
+    environment:
+      - FABRIC_LOGGING_SPEC=INFO
+      - FABRIC_CFG_PATH=/etc/hyperledger/fabric
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_ROOTCERT_FILE=/opt/gopath/src/github.com/hyperledger/fabric/peer/organizations/peerOrganizations/miner.diamond.com/peers/peer0.miner.diamond.com/tls/ca.crt
+      - CORE_PEER_LOCALMSPID=MinerOrgMSP
+      - CORE_PEER_ADDRESS=peer0.miner.diamond.com:7051
+      - CORE_PEER_MSPCONFIGPATH=/opt/gopath/src/github.com/hyperledger/fabric/peer/organizations/peerOrganizations/miner.diamond.com/users/Admin@miner.diamond.com/msp
+      
+    working_dir: /opt/gopath/src/github.com/hyperledger/fabric/peer
+    command: /bin/bash -c "sleep infinity"
+    volumes:
+      - ./organizations:/opt/gopath/src/github.com/hyperledger/fabric/peer/organizations
+      - ./organizations:/etc/hyperledger/fabric/organizations
+      - ./channel-artifacts:/opt/gopath/src/github.com/hyperledger/fabric/peer/channel-artifacts
+      - ../chaincode/diamond-contract:/opt/gopath/src/github.com/chaincode/diamond-contract
+    networks:
+      - diamond

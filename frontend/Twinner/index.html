@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Twinner • Blockchain + Digital Twin</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="logo">◆</span>
+        <h1>Twinner</h1>
+      </div>
+      <nav class="nav">
+        <a href="#register" data-route="register" class="nav-link active">Register</a>
+        <a href="#verify" data-route="verify" class="nav-link">Verify</a>
+        <a href="#transfer" data-route="transfer" class="nav-link">Transfer</a>
+        <a href="#query" data-route="query" class="nav-link">Query</a>
+        <div class="role-select">
+          <label for="role-select" class="role-label">Role</label>
+          <select id="role-select">
+            <option value="customer">Customer</option>
+            <option value="miner">Miner</option>
+            <option value="cutter">Cutter</option>
+            <option value="certifier">Certifier</option>
+            <option value="retailer">Retailer</option>
+          </select>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- Register Diamond -->
+      <section id="register" class="section visible">
+        <div class="card">
+          <h2>Register Diamond</h2>
+          <form id="register-form" class="form-grid">
+            <div class="form-group">
+              <label for="reg-diamondId">Diamond ID</label>
+              <input id="reg-diamondId" name="diamondId" type="text" placeholder="e.g., DIA_001_2025" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-carat">Carat</label>
+              <input id="reg-carat" name="carat" type="number" step="0.01" min="0.001" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-color">Color</label>
+              <input id="reg-color" name="color" type="text" placeholder="D–Z" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-clarity">Clarity</label>
+              <select id="reg-clarity" name="clarity" required>
+                <option value="">Select</option>
+                <option>IF</option>
+                <option>VVS1</option>
+                <option>VVS2</option>
+                <option>VS1</option>
+                <option>VS2</option>
+                <option>SI1</option>
+                <option>SI2</option>
+                <option>I1</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reg-cut">Cut</label>
+              <select id="reg-cut" name="cut" required>
+                <option value="">Select</option>
+                <option>Excellent</option>
+                <option>Very Good</option>
+                <option>Good</option>
+                <option>Fair</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reg-shape">Shape</label>
+              <select id="reg-shape" name="shape" required>
+                <option value="">Select</option>
+                <option>Round</option>
+                <option>Princess</option>
+                <option>Emerald</option>
+                <option>Oval</option>
+                <option>Pear</option>
+                <option>Marquise</option>
+                <option>Cushion</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-country">Origin Country</label>
+              <input id="reg-country" name="country" type="text" placeholder="e.g., Botswana" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-mine">Mine</label>
+              <input id="reg-mine" name="mine" type="text" placeholder="e.g., Jwaneng" />
+            </div>
+            <div class="form-group">
+              <label for="reg-location">Location</label>
+              <input id="reg-location" name="location" type="text" placeholder="City, Region" />
+            </div>
+            <div class="form-group">
+              <label for="reg-lat">Latitude</label>
+              <input id="reg-lat" name="latitude" type="number" step="0.0001" />
+            </div>
+            <div class="form-group">
+              <label for="reg-lon">Longitude</label>
+              <input id="reg-lon" name="longitude" type="number" step="0.0001" />
+            </div>
+            <div class="form-group">
+              <label for="reg-kp">Kimberley Process Cert</label>
+              <input id="reg-kp" name="kimberleyProcessCert" type="text" placeholder="e.g., KP-2025-BTW-001234" />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Register</button>
+            </div>
+          </form>
+          <div id="register-result" class="result"></div>
+        </div>
+      </section>
+
+      <!-- Verify Diamond -->
+      <section id="verify" class="section">
+        <div class="card">
+          <h2>Verify Diamond (AI)</h2>
+          <form id="verify-form" class="form-grid">
+            <div class="form-group">
+              <label for="ver-diamondId">Diamond ID</label>
+              <input id="ver-diamondId" name="diamondId" type="text" placeholder="e.g., DIA_001_2025" required />
+            </div>
+            <div class="form-group">
+              <label for="ver-carat">Carat</label>
+              <input id="ver-carat" name="carat" type="number" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="ver-color">Color</label>
+              <input id="ver-color" name="color" type="text" />
+            </div>
+            <div class="form-group">
+              <label for="ver-clarity">Clarity</label>
+              <select id="ver-clarity" name="clarity">
+                <option value="">Select</option>
+                <option>IF</option>
+                <option>VVS1</option>
+                <option>VVS2</option>
+                <option>VS1</option>
+                <option>VS2</option>
+                <option>SI1</option>
+                <option>SI2</option>
+                <option>I1</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ver-cut">Cut</label>
+              <select id="ver-cut" name="cut">
+                <option value="">Select</option>
+                <option>Excellent</option>
+                <option>Very Good</option>
+                <option>Good</option>
+                <option>Fair</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ver-shape">Shape</label>
+              <select id="ver-shape" name="shape">
+                <option value="">Select</option>
+                <option>Round</option>
+                <option>Princess</option>
+                <option>Emerald</option>
+                <option>Oval</option>
+                <option>Pear</option>
+                <option>Marquise</option>
+                <option>Cushion</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="checkbox">
+                <input id="ver-submit-chain" type="checkbox" /> Submit verification to blockchain
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Verify</button>
+            </div>
+          </form>
+          <div id="verify-result" class="result"></div>
+        </div>
+      </section>
+
+      <!-- Transfer Diamond -->
+      <section id="transfer" class="section">
+        <div class="card">
+          <h2>Transfer Diamond</h2>
+          <form id="transfer-form" class="form-grid">
+            <div class="form-group">
+              <label for="tr-diamondId">Diamond ID</label>
+              <input id="tr-diamondId" name="diamondId" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="tr-newOwner">New Owner</label>
+              <input id="tr-newOwner" name="newOwner" type="text" required />
+            </div>
+            <div class="form-group full">
+              <label for="tr-notes">Notes</label>
+              <textarea id="tr-notes" name="notes" rows="3" placeholder="Transfer notes"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Transfer</button>
+            </div>
+          </form>
+          <div id="transfer-result" class="result"></div>
+        </div>
+      </section>
+
+      <!-- Query Diamond -->
+      <section id="query" class="section">
+        <div class="card">
+          <h2>Query Diamond</h2>
+          <form id="query-form" class="form-grid">
+            <div class="form-group">
+              <label for="q-diamondId">Diamond ID</label>
+              <input id="q-diamondId" name="diamondId" type="text" required />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Load</button>
+            </div>
+          </form>
+
+          <div id="query-result" class="result"></div>
+          <div id="history-result" class="result"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>© 2025 Diamond Supply Chain • Blockchain + Digital Twin</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.2/dist/axios.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+  </html>

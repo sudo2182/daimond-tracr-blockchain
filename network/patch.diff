@@ -1,0 +1,20 @@
+*** Begin Patch
+*** Update File: docker-compose.yaml
+@@
+     environment:
+       - FABRIC_LOGGING_SPEC=INFO
+       - ORDERER_GENERAL_LISTENADDRESS=0.0.0.0
+       - ORDERER_GENERAL_LISTENPORT=7050
+@@
+-      - ORDERER_OPERATIONS_LISTENADDRESS=0.0.0.0:9443
++      - ORDERER_OPERATIONS_LISTENADDRESS=0.0.0.0:9443
++      - ORDERER_ADMIN_LISTENADDRESS=0.0.0.0:9446
+@@
+-    ports:
+-      - 7050:7050
+-      - 9443:9443
++    ports:
++      - 7050:7050
++      - 9443:9443
++      - 9446:9446
+*** End Patch

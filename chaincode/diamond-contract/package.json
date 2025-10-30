@@ -1,0 +1,16 @@
+{
+  "name": "diamond-contract",
+  "version": "1.0.0",
+  "description": "Diamond Supply Chain Smart Contract",
+  "main": "index.js",
+  "scripts": {
+    "start": "fabric-chaincode-node start",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "fabric-contract-api": "^2.5.0",
+    "fabric-shim": "^2.5.0"
+  }
+}
